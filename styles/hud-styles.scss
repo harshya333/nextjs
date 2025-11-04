@@ -1,0 +1,282 @@
+body {
+  background: #0e294e;
+}
+
+#hud {
+	height: 100%;
+	max-height: 350px;
+	max-width: 350px;
+	z-index: 1;
+	left: 50%;
+	position: fixed;
+	top: 50%;
+	width: 100%;
+	@include transition(all 1s ease-in-out);
+	@include transform(translate(-50%,-50%));
+
+	&.active {
+		@include transform(translate(-50%,-50%));
+	}
+	&.loading {
+		@include transition(all 0.5s ease-in-out);
+		@include transform(translate(-50%,-50%) scale(0.5));
+
+		svg {
+			@include transform-origin(50% 50%);
+			@include animation(hud_spin_counter_clockwise 3s infinite linear);
+
+			.hatching {
+				opacity: 0;
+				@include animation(none);
+			}
+			.outer-ring {
+				@include animation(none);
+			}
+			.inner-ring, .trace {
+				stroke-width: 6 !important;
+			}
+			.inner-ring {
+				@include animation(hud_spin_clockwise 1s infinite linear);
+			}
+		}
+
+	}
+	&.exploded {
+		opacity: 0;
+		@include transition(all 0.5s ease-in-out);
+		@include transform(translate(-50%,-50%) scale(2.5));
+		
+		svg {
+			@include transform-origin(50% 50%);
+		}
+	}
+	&.hidden {
+
+		&:before {
+			opacity: 0;
+		}
+		
+		svg {
+			.hatching, .glow-img, .glow-img-inner, .outer-ring-blue, .outer-ring-red, .inner-ring {
+				@include animation(none);
+			}
+		}
+	}
+
+	&:before {
+		content: ' ';
+		top: 50%;
+		left: 50%;
+		height: 1px;
+		position: absolute;
+		width: 1px;
+		@include transition(all 0.5s ease-in-out);
+		@include box-shadow(0 0 1000px 200px rgba(70, 131, 176, 0.3));
+	}
+
+	svg {
+		opacity: 1;
+		overflow: visible;
+		@include transform-origin(50% 50%);
+		@include transition(all .5s ease-in-out);
+
+		.hatching {
+			opacity:0.4;
+			fill:#FFFFF9;
+			enable-background:new;
+			@include transform-origin(50% 50%);
+			@include transform(translate(1px,0));
+			@include animation(hud_pulsate 2s infinite ease-in-out);
+		}
+		.glow-img {
+			@include transform-origin(50% 50%);
+			@include transform(scale(1.07));
+		}
+		.glow-img-inner {
+			@include transform(scale(0.94));
+		}
+		.outer-ring-blue {
+			@include transform-origin(50% 50%);
+			@include transform(translate(1px,0));
+			@include animation(hud_spin_clockwise 20s infinite linear);
+
+			.trace {
+				opacity:0.5;
+				fill:none;
+				stroke:#FFFFFF;
+				stroke-width:1.5;
+				enable-background:new;
+			}
+			.glow {
+				fill:none;
+				stroke:#11A6FD;
+				stroke-width:9.5;
+				@include animation(hud_fade 2s infinite linear);
+			}
+		}
+		.outer-ring-red {
+			@include transform-origin(50% 50%);
+			@include transform(translate(1px,0));
+			//@include animation(hud_pulsate 2s infinite ease-in-out);
+			@include animation(hud_spin_counter_clockwise 10s infinite linear);
+			@include animation-delay(-1s);
+
+			.trace {
+				opacity:0.5;
+				fill:none;
+				stroke:#FFFFFF;
+				stroke-width:1.5;
+				enable-background:new;
+			}
+			.glow {
+				fill:none;
+				stroke:#E23528;
+				stroke-width:9.5;
+				@include transform(translate(1px,0));
+				@include animation(hud_flicker 2s infinite linear);
+				@include animation-delay(-1s);
+			}
+		}
+		.inner-ring {
+			opacity:0.5;
+			fill:none;
+			stroke: #fff;
+			enable-background: new;
+			@include transform-origin(50% 50%);
+			@include transform(translate(1px,0));
+			@include animation(hud_wind_release 4s infinite ease-out);
+		}
+	}
+
+	&.disabled, &.hidden {
+		display: block;
+		z-index: -1;
+
+		svg {
+			opacity: 0;
+			@include transform(scale(0) rotate(-180deg));
+		}
+	}
+	&.spin-in {
+
+
+		svg {
+			opacity: 0;
+			@include transform(scale(0) rotate(-180deg));
+		}
+	}
+	&.spin-out {
+
+
+		svg {
+			opacity: 0;
+			@include transform(scale(3) rotate(-180deg));
+		}
+	}
+}
+
+.st0 {
+	opacity: 0.4;
+	fill: #FFFFF9;
+	enable-background: new;
+}
+.st1 {
+	fill: none;
+}
+.st2 {
+	opacity: 0.5;
+	fill: none;
+	stroke: #FFFFFF;
+	stroke-width: 1.5;
+	enable-background: new;
+}
+.st3 {
+	fill: none;
+	stroke: #11A6FD;
+	stroke-width: 9.5;
+}
+.st4 {
+	fill: none;
+	stroke: #E23528;
+	stroke-width: 9.5;
+}
+.st5 {
+	opacity: 0.5;
+	fill: none;
+	stroke: #FFFFFF;
+	enable-background: new;
+}
+
+
+// animations:
+// hud animations
+@include keyframes(hud_flicker) {
+	10% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.5;
+	}
+	90% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0.7;
+	}
+}
+@include keyframes(hud_fade) {
+	50% {
+		opacity: 0.5;
+	}
+}
+@include keyframes(hud_pulsate) {
+	50% {
+		@include transform(scale(0.95));
+	}
+}
+@include keyframes(hud_spin_clockwise) {
+	0% {
+		@include transform(rotate(0deg));
+	}
+	100% {
+		bottom: 0;
+		@include transform(rotate(-360deg));
+	}
+}
+@include keyframes(hud_spin_counter_clockwise) {
+	0% {
+		@include transform(rotate(0deg));
+	}
+	100% {
+		bottom: 0;
+		@include transform(rotate(360deg));
+	}
+}
+@include keyframes(hud_wind_release) {
+	90% {
+		@include transform(scale(0.8) rotate(210deg));
+	}
+}
+
+.movement {
+  bottom: 30px;
+  position: fixed;
+  left: 100px;
+  
+  li {
+    display: inline-block;
+  }
+}
+.buttons a {
+  background: #fff;
+  border-radius: 3px;
+  color: #000;
+  font: normal 14px "Verdana", sans-serif;
+  padding: 5px 8px;
+  text-decoration: none;
+  text-transform: uppercase;
+  
+  &:hover {
+    background: #6aa9ff;
+  }
+}
